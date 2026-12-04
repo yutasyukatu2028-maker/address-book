@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>住所メモ</title>
+  <style>
+    body {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 16px;
+      font-family: sans-serif;
+    }
+
+    input, button {
+      box-sizing: border-box;
+      padding: 10px;
+      margin: 4px 0;
+      font-size: 16px;
+    }
+
+    input {
+      width: 100%;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .person {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>住所メモ</h1>
+
+  <input id="name" placeholder="名前">
+  <input id="address" placeholder="住所">
+  <button onclick="addPerson()">登録</button>
+
+  <hr>
+
+  <input id="search" placeholder="名前で検索" oninput="showPeople()">
+  <div id="list"></div>
+
+  <script>
+    let people = JSON.parse(localStorage.getItem("people") || "[]");
+
+    function savePeople() {
+      localStorage.setItem("people", JSON.stringify(people));
+    }
+
+    function addPerson() {
+      const name = document.getElementById("name").value.trim();
+      const address = document.getElementById("address").value.trim();
+
+      if (!name || !address) {
+        alert("名前と住所を入力してください");
+        return;
+      }
+
+      people.push({ name, address });
+      savePeople();
+
+      document.getElementById("name").value = "";
+      document.getElementById("address").value = "";
+      showPeople();
+    }
+
+    function showPeople() {
+      const keyword = document.getElementById("search").value.trim();
+      const list = document.getElementById("list");
+      list.replaceChildren();
+
+      people
+        .filter(person => person.name.includes(keyword))
+        .forEach((person, index) => {
+          const card = document.createElement("div");
+          card.className = "person";
+
+          const name = document.createElement("strong");
+          name.textContent = person.name;
+
+          const address = document.createElement("p");
+          address.textContent = person.address;
+
+          const copyButton = document.createElement("button");
+          copyButton.textContent = "住所をコピー";
+          copyButton.onclick = () =>
+            navigator.clipboard.writeText(person.address);
+
+          const deleteButton = document.createElement("button");
+          deleteButton.textContent = "削除";
+          deleteButton.onclick = () => {
+            people.splice(index, 1);
+            savePeople();
+            showPeople();
+          };
+
+          card.append(name, address, copyButton, deleteButton);
+          list.appendChild(card);
+        });
+    }
+
+    showPeople();
+  </script>
+</body>
+</html>
